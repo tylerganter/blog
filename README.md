@@ -30,12 +30,14 @@ Visit http://localhost:4000/blog/ (trailing slash required).
 
 ### Native
 
-Requires Ruby and Bundler installed.
+Use a supported Ruby and the Bundler version listed under `BUNDLED WITH` in `Gemfile.lock`.
 
 ```bash
 bundle install
-bundle exec jekyll serve --baseurl /blog
+bundle exec jekyll serve
 ```
+
+Visit [http://localhost:4000/blog/](http://localhost:4000/blog/).
 
 ## Publishing
 

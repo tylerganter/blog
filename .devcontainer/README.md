@@ -30,12 +30,10 @@ devcontainer exec --workspace-folder . bash
 Once inside the container:
 
 ```bash
-# Normal mode (with permission prompts)
 claude
-
-# Permissive mode (no prompts)
-claude-yolo
 ```
+
+Use the session's permission mode. Where available, Auto mode uses a classifier to review actions and reduce routine prompts.
 
 ## Jekyll Development
 

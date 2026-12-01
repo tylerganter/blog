@@ -1,7 +1,6 @@
 ---
 ---
 
-@import "blog/variables";
-@import "blog/base";
-@import "blog/layout";
-@import "blog/syntax";
+@use "blog/base";
+@use "blog/layout";
+@use "blog/syntax";

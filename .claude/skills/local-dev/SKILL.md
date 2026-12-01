@@ -19,19 +19,9 @@ To include draft posts:
 bundle exec jekyll serve --baseurl /blog --host 0.0.0.0 --drafts
 ```
 
-To run in the background:
-
-```bash
-bundle exec jekyll serve --baseurl /blog --host 0.0.0.0 &
-```
-
 ## Stopping the Server
 
-```bash
-pkill -f "jekyll serve"
-```
-
-After killing, wait ~2 seconds before restarting to release the port.
+Press Ctrl-C in the terminal that started the server. For a background server, stop the specific process started for this checkout.
 
 ## Building Without Serving
 
@@ -73,7 +63,6 @@ A properly rendered page starts with `<!DOCTYPE html>`. If you see raw HTML cont
 
 - **Trailing slash required**: `/blog` returns 404; `/blog/` works. Jekyll uses directory-style URLs.
 - **Front matter defaults**: Posts and pages need `layout` specified either in their frontmatter or via `defaults` in `_config.yml`. Without this, pages render as raw HTML with no styling.
-- **Port conflicts**: If port 4000 is in use, kill the old process first with `pkill -f "jekyll serve"`.
-- **Sass `@import` deprecation warnings**: These are harmless deprecation notices from Dart Sass about `@import` → `@use` migration. They do not affect the build.
+- **Port conflicts**: If port 4000 is in use, use `--port 4001` or stop the specific preview process if it belongs to this checkout.
 - **Browser caching**: After CSS changes, hard-refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`) or use incognito to verify. `curl` bypasses caching entirely and is the most reliable way to verify.
 - **Devcontainer port forwarding**: In VS Code, check the Ports tab to ensure port 4000 is forwarded. If the user can't access localhost:4000, this is likely the issue.

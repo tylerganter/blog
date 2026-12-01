@@ -3,6 +3,8 @@
 // For Rouge code highlighter used by Jekyll/kramdown
 // =============================================================================
 
+@use "variables" as *;
+
 .highlight {
   background-color: $bg-code;
   border-radius: $radius-md;

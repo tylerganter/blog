@@ -2,6 +2,8 @@
 // Base Styles — Reset, typography, and HTML element defaults
 // =============================================================================
 
+@use "variables" as *;
+
 *,
 *::before,
 *::after {

@@ -2,16 +2,12 @@
 
 ## When to Commit
 
-Commit proactively when on a feature branch:
-- After completing a logical unit of work
-- Before switching contexts or tasks
-- When you have working code worth preserving
-- At natural stopping points
+When the task calls for commits, group changes into logical units on the feature branch.
 
 ## How to Commit
 
 ```bash
-git add -A
+git add -- path/to/changed-file
 git commit -m "Brief summary of changes
 
 Optional longer description of why.
@@ -39,17 +35,14 @@ git push
 ### Quick Reference
 
 ```bash
-git add -A && git commit -m "Description
+git add -- path/to/changed-file && git commit -m "Description
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>" && git push
 ```
 
 ## Creating Pull Requests
 
-Create a PR proactively when:
-- A feature or fix is complete and ready for review
-- You want feedback on work in progress (mark as draft)
-- The branch has diverged significantly from main
+When authorized, open a PR for changes ready for review or a draft PR for work in progress.
 
 Always add `tylerganter` as a reviewer unless explicitly instructed otherwise.
 
@@ -74,7 +67,7 @@ When the user has left comments on a PR:
 
 ```bash
 # Make changes, then commit and push to the same branch
-git add -A && git commit -m "Address review feedback
+git add -- path/to/changed-file && git commit -m "Address review feedback
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>" && git push
 ```

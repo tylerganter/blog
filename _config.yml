@@ -31,6 +31,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - AGENTS.md
   - CLAUDE.md
   - PLAN.md
   - STATUS.md
