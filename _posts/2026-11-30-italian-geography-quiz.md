@@ -1,11 +1,11 @@
 ---
-title: "Can You Find All 20 Italian Regions?"
+title: "Italian Geography Quiz"
 date: 2026-11-30
 tags: [italy, geography]
 description: "An ad-free map quiz for all 20 Italian regions, with prompts in Italian."
 ---
 
-Can you find Molise? How about Valle d’Aosta? The quiz gives you a region’s name in Italian, and you click or tap where it belongs. After three misses, the answer lights up. At the end, you can replay just the regions you missed on your first try.
+Ads are annoying. AI is good for at least some things!
 
 <iframe
   src="{{ '/assets/regioni-ditalia.html' | relative_url }}"
