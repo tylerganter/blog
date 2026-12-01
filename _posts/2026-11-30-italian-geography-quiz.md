@@ -1,7 +1,7 @@
 ---
 title: "Italian Geography Quiz"
 date: 2026-11-30
-tags: [italy, geography]
+tags: [italian, learning]
 description: "An ad-free map quiz for all 20 Italian regions, with prompts in Italian."
 ---
 
