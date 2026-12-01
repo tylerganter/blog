@@ -67,6 +67,14 @@
   .legend span { width: 11px; height: 11px; border-radius: 50%; }
   .map { position: relative; align-self: stretch; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--sea); }
   #atlas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; }
+  .start-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(14 15 29 / 48%);
+  }
+  .start-overlay .primary { padding: 12px 20px; }
   .countries { fill: var(--land); stroke: #627c77; stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd; }
   .region { fill: var(--region); stroke: var(--region-border); stroke-width: 1.2; stroke-linejoin: round; fill-rule: evenodd; cursor: pointer; }
   @media (hover: hover) {
@@ -156,7 +164,7 @@
         </div>
         <p class="feedback" id="feedback" role="status">Seleziona sulla mappa la regione indicata.</p>
         <div class="actions">
-          <button type="button" class="primary" id="start">Inizia</button>
+          <button type="button" class="primary" id="replay" hidden>Gioca ancora</button>
           <button type="button" class="quiet" id="skip" hidden>Mostra dov’è</button>
           <button type="button" class="quiet" id="review" hidden>Ripassa gli errori</button>
         </div>
@@ -169,7 +177,7 @@
       </ul>
     </section>
     <section class="map" id="map" aria-label="Mappa d’Italia">
-      <svg id="atlas" viewBox="88 -12 632 802" role="group" aria-label="Regioni italiane sulla mappa">
+      <svg id="atlas" viewBox="88 -12 632 802" role="group" aria-label="Regioni italiane sulla mappa" aria-hidden="true">
         <defs><pattern id="grid" width="49" height="65" patternUnits="userSpaceOnUse" x="13" y="18"><path d="M49 0H0V65" fill="none" stroke="#8cb1bf" opacity=".18"/></pattern></defs>
         <rect id="map-grid" x="88" y="-12" width="632" height="802" fill="url(#grid)"/>
         <g id="terrain">
@@ -270,10 +278,13 @@
       </svg>
       <span class="guess-label" id="guess-label" aria-hidden="true" hidden></span>
       <div class="map-key" aria-hidden="true">N<svg viewBox="0 0 24 27"><path d="M12 2 20 23l-8-4-8 4z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 2v17l-8 4z" fill="currentColor"/></svg></div>
-      <div class="map-tools" aria-label="Controlli della mappa">
+      <div class="map-tools" id="map-tools" aria-label="Controlli della mappa" hidden>
         <button type="button" id="zoom-in" aria-label="Ingrandisci">+</button>
         <button type="button" id="zoom-out" aria-label="Riduci" disabled>−</button>
         <button type="button" id="reset-map" aria-label="Ripristina la mappa" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 .6 6M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="start-overlay" id="start-overlay">
+        <button type="button" class="primary" id="start">Inizia il quiz</button>
       </div>
     </section>
   </div>
@@ -287,7 +298,9 @@
   const map = element('map');
   const guessLabel = element('guess-label');
   const paths = [...document.querySelectorAll('.region')];
-  const start = element('start');
+  const startOverlay = element('start-overlay');
+  const mapTools = element('map-tools');
+  const replay = element('replay');
   const skip = element('skip');
   const review = element('review');
   const restart = element('restart');
@@ -384,7 +397,10 @@
       path.setAttribute('class', 'region');
       path.setAttribute('tabindex', '0');
     }
-    start.hidden = true;
+    startOverlay.hidden = true;
+    atlas.removeAttribute('aria-hidden');
+    mapTools.hidden = false;
+    replay.hidden = true;
     review.hidden = true;
     skip.hidden = false;
     restart.disabled = false;
@@ -423,10 +439,9 @@
     element('target').textContent = correct === round.length ? 'Tutte al primo colpo!' : 'Partita completata';
     feedback(correct + ' su ' + round.length + ' al primo tentativo.');
     skip.hidden = true;
-    start.textContent = 'Gioca ancora';
-    start.hidden = false;
+    replay.hidden = false;
     review.hidden = correct === round.length;
-    start.focus({preventScroll: true});
+    replay.focus({preventScroll: true});
   }
 
   function guess(path) {
@@ -555,7 +570,8 @@
     setView(1, 0, 0);
   });
 
-  start.addEventListener('click', () => begin(paths));
+  element('start').addEventListener('click', () => begin(paths));
+  replay.addEventListener('click', () => begin(paths));
   restart.addEventListener('click', () => begin(paths));
   review.addEventListener('click', () => begin(results.filter(result => !result.first).map(result => result.path)));
   skip.addEventListener('click', () => {
