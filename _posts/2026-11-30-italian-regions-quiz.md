@@ -12,7 +12,7 @@ Can you find Molise? How about Valle d’Aosta? The quiz gives you a region’s 
   title="Interactive map quiz on the regions of Italy"
   width="720"
   height="900"
-  style="display: block; width: 100%; height: clamp(650px, calc(100vw + 165px), 900px); border: 0; border-radius: 12px;"
+  style="display: block; width: 100%; height: min(900px, 100svh); border: 0; border-radius: 12px;"
 ></iframe>
 
 [Open the quiz on its own]({{ '/assets/regioni-ditalia.html' | relative_url }}).
