@@ -59,6 +59,7 @@
   .round { padding: clamp(16px, 2vw, 27px); }
   .cue { margin: 0 0 9px; color: var(--muted); font-size: .82rem; font-weight: 700; }
   h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.04; overflow-wrap: anywhere; }
+  #capital-star { color: #ffd45c; margin-inline-end: .25em; }
   .feedback { min-height: 2.75em; margin: 14px 0 17px; color: var(--muted); font-size: .9rem; line-height: 1.4; }
   .primary { font-weight: 680; background: var(--accent); border: 1px solid var(--accent); color: #101020; border-radius: 7px; padding: 10px 15px; }
   .primary:hover { background: var(--accent-hover); }
@@ -75,12 +76,8 @@
     place-items: center;
     background: rgb(14 15 29 / 48%);
   }
-  .start-overlay .primary { padding: 12px 20px; }
-  .start-options { display: grid; justify-items: center; gap: 12px; padding: 14px; }
-  .mode-picker { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
-  .mode-picker legend { width: 100%; margin-bottom: 6px; color: #e4e4e7; text-align: center; }
-  .mode-picker label { display: flex; align-items: center; gap: 5px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
-  .mode-picker input { margin: 0; accent-color: var(--accent); }
+  .start-overlay .primary { padding: 14px 28px; font-size: 1.125rem; }
+  .start-options { display: grid; gap: 12px; padding: 12px; }
   .countries { fill: var(--land); stroke: #627c77; stroke-width: 1; stroke-linejoin: round; fill-rule: evenodd; }
   .region { fill: var(--region); stroke: var(--region-border); stroke-width: 1.2; stroke-linejoin: round; fill-rule: evenodd; cursor: pointer; }
   @media (hover: hover) {
@@ -94,7 +91,7 @@
   .region.missed, .region.revealed { fill: var(--reveal); }
   .region.revealed { stroke: #ffd4d6; stroke-width: 2.2; }
   .region:focus-visible { outline: none; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 1px #101020); }
-  .map.capitals .region { pointer-events: none; }
+  .map.city-quiz .region { pointer-events: none; }
   .region-names {
     fill: #e4e4e7;
     stroke: #202b29;
@@ -122,19 +119,26 @@
     cursor: pointer;
   }
   .region-names-toggle input { margin: 0; accent-color: var(--accent); }
-  .capital { color: #dbebf5; cursor: pointer; }
-  .capital-hit { fill: transparent; stroke: transparent; stroke-width: 22px; vector-effect: non-scaling-stroke; }
-  .capital-dot { fill: currentColor; stroke: #101020; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .capital.first { color: var(--correct); }
-  .capital.retry { color: var(--retry); }
-  .capital.third { color: var(--third); }
-  .capital.missed, .capital.revealed { color: var(--reveal); }
-  .capital:focus-visible { outline: none; }
-  .capital:is(.wrong, .revealed, :focus-visible) .capital-dot { stroke: #fff; stroke-width: 2.5px; }
-  @media (hover: hover) {
-    .map.playing .capital:hover .capital-dot { stroke: #fff; }
+  .city-marker { color: #fff; cursor: pointer; }
+  .city-marker-hit { fill: transparent; stroke: transparent; stroke-width: 22px; vector-effect: non-scaling-stroke; }
+  .city-marker-dot { fill: currentColor; stroke: #101020; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .city-marker-leader { stroke: #dbebf5; stroke-width: 1px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .city-marker.first { color: var(--correct); }
+  .city-marker.retry { color: var(--retry); }
+  .city-marker.third { color: var(--third); }
+  .city-marker.missed, .city-marker.revealed { color: var(--reveal); }
+  .city-marker:focus-visible { outline: none; }
+  .city-marker:is(.first, .retry, .third, .missed) .city-marker-dot {
+    --ring-width: 3px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ring-width);
   }
-  .map.dragging :is(.region, .capital), .map.dragging #atlas { cursor: grabbing; }
+  .city-marker:is(.wrong, .revealed, :focus-visible) .city-marker-dot { stroke: #fff; stroke-width: var(--ring-width, 2.5px); }
+  @media (hover: hover) {
+    .map.playing .city-marker:hover .city-marker-dot { stroke: #fff; stroke-width: var(--ring-width, 2.5px); }
+  }
+  .map.dragging :is(.region, .city-marker), .map.dragging #atlas { cursor: grabbing; }
   .guess-label {
     position: absolute;
     left: var(--label-x);
@@ -194,14 +198,14 @@
   <header class="masthead">
     <h1>Geografia d’Italia</h1>
     <div class="actions">
-      <button class="quiet" id="menu" type="button" hidden>Modalità</button>
+      <button class="quiet" id="menu" type="button" hidden>Altri quiz</button>
       <button class="quiet" id="restart" type="button" hidden>Ricomincia</button>
     </div>
   </header>
   <div class="game">
     <section class="panel" aria-label="Partita">
       <dl class="stats">
-        <div><dt>Completate</dt><dd id="count">0 / 20</dd></div>
+        <div><dt>Completate</dt><dd id="count">0 / —</dd></div>
         <div><dt>Precisione</dt><dd id="score">—</dd></div>
         <div><dt>Tempo</dt><dd id="time">00:00</dd></div>
       </dl>
@@ -209,16 +213,16 @@
       <div class="round">
         <div aria-live="polite" aria-atomic="true">
           <p class="cue" id="cue">La mappa</p>
-          <h2 id="target">Trova le 20 regioni</h2>
+          <h2><span id="capital-star" role="img" aria-label="Capoluogo" hidden>★</span><span id="target">Scegli un quiz</span></h2>
         </div>
-        <p class="feedback" id="feedback" role="status">Seleziona sulla mappa la regione indicata.</p>
+        <p class="feedback" id="feedback" role="status"></p>
         <div class="actions">
           <button type="button" class="primary" id="replay" hidden>Gioca ancora</button>
           <button type="button" class="quiet" id="skip" hidden>Mostra dov’è</button>
           <button type="button" class="quiet" id="review" hidden>Ripassa gli errori</button>
         </div>
       </div>
-      <ul class="legend" aria-label="Esito per regione">
+      <ul class="legend" aria-label="Esiti delle risposte">
         <li><span style="background:var(--correct)"></span>1º tentativo</li>
         <li><span style="background:var(--retry)"></span>2º tentativo</li>
         <li><span style="background:var(--third)"></span>3º tentativo</li>
@@ -345,7 +349,7 @@
             <text x="475" y="624">Sicilia</text>
             <text x="225" y="469">Sardegna</text>
           </g>
-          <g id="capitals" hidden></g>
+          <g id="city-markers" hidden></g>
         </g>
       </svg>
       <span class="guess-label" id="guess-label" aria-hidden="true" hidden></span>
@@ -360,12 +364,9 @@
       </div>
       <div class="start-overlay" id="start-overlay">
         <div class="start-options">
-          <fieldset class="mode-picker" id="mode-picker">
-            <legend>Modalità</legend>
-            <label><input type="radio" name="mode" value="regions" checked> Regioni</label>
-            <label><input type="radio" name="mode" value="capitals"> Capoluoghi</label>
-          </fieldset>
-          <button type="button" class="primary" id="start">Inizia il quiz</button>
+          <button type="button" class="primary" data-quiz="regions">Inizia · Regioni</button>
+          <button type="button" class="primary" data-quiz="capitals">Inizia · Capoluoghi</button>
+          <button type="button" class="primary" data-quiz="cities">Inizia · Città</button>
         </div>
       </div>
     </section>
@@ -380,12 +381,11 @@
   const map = element('map');
   const guessLabel = element('guess-label');
   const regions = [...document.querySelectorAll('.region')];
-  const capitalLayer = element('capitals');
+  const cityLayer = element('city-markers');
   const regionNameLayer = element('region-names');
   const regionNameToggle = element('region-names-toggle');
   const showRegionNames = element('show-region-names');
   const startOverlay = element('start-overlay');
-  const modePicker = element('mode-picker');
   const menu = element('menu');
   const mapTools = element('map-tools');
   const replay = element('replay');
@@ -398,7 +398,7 @@
 
   // Administrative centre coordinates from PCGN's Italy Toponymic Factfile, p. 5.
   // https://assets.publishing.service.gov.uk/media/6a5a125f5ca06bf11ccb43c9/Italy_Toponymic_Factfile.pdf
-  const capitals = [
+  const capitalLocations = [
     ['L’Aquila', 42.36611, 13.36722],
     ['Potenza', 40.63389, 15.80667],
     ['Catanzaro', 38.89833, 16.58417],
@@ -419,40 +419,76 @@
     ['Perugia', 43.13056, 12.36250],
     ['Aosta', 45.74056, 7.32806],
     ['Venezia', 45.43806, 12.32694],
-  ].map(([name, latitude, longitude]) => {
+  ];
+  // Additional cities from Seterra's difficult roster (vgp/3755), plus Bolzano.
+  // Coordinates from UNGEGN and GeoNames/OpenStreetMap. Optional offsets keep close dots selectable.
+  const otherCityLocations = [
+    ['Bolzano', 46.49067, 11.33982],
+    ['Brescia', 45.53960, 10.22000],
+    ['Catania', 37.51398, 15.08899],
+    ['Foggia', 41.45840, 15.55190],
+    ['Messina', 38.18832, 15.55463, -20, -12],
+    ['Modena', 44.64631, 10.92591, -11, 19],
+    ['Padova', 45.40770, 11.87340, -12, 7],
+    ['Parma', 44.80186, 10.32735],
+    ['Prato', 43.88090, 11.09703, -30, 0],
+    ['Ravenna', 44.41897, 12.19578],
+    ['Reggio Calabria', 38.10974, 15.64722, 14, 14],
+    ['Sassari', 40.72806, 8.55889],
+    ['Taranto', 40.47120, 17.24320],
+    ['Verona', 45.43850, 10.99240],
+  ];
+
+  function createCityMarker([name, latitude, longitude, offsetX = 0, offsetY = 0]) {
     // Use the same longitude and latitude projection as the map backgrounds.
-    const x = (49 * longitude - 212.4).toFixed(1);
-    const y = (3073 - 65 * latitude).toFixed(1);
+    const x = (49 * longitude - 212.4 + offsetX).toFixed(1);
+    const y = (3073 - 65 * latitude + offsetY).toFixed(1);
     const marker = document.createElementNS(atlas.namespaceURI, 'g');
-    marker.classList.add('capital');
+    marker.classList.add('city-marker');
     marker.dataset.name = name;
+    marker.dataset.labelAnchor = '0 0';
     marker.setAttribute('role', 'button');
     marker.setAttribute('aria-label', name);
     marker.setAttribute('tabindex', '-1');
     marker.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
-    for (const className of ['capital-hit', 'capital-dot']) {
+    if (offsetX || offsetY) {
+      const line = document.createElementNS(atlas.namespaceURI, 'line');
+      line.classList.add('city-marker-leader');
+      line.setAttribute('x2', -offsetX);
+      line.setAttribute('y2', -offsetY);
+      marker.append(line);
+    }
+    for (const className of ['city-marker-hit', 'city-marker-dot']) {
       const circle = document.createElementNS(atlas.namespaceURI, 'circle');
       circle.classList.add(className);
       circle.setAttribute('r', '8');
       marker.append(circle);
     }
-    capitalLayer.append(marker);
+    cityLayer.append(marker);
     return marker;
-  });
+  }
+
+  const capitals = capitalLocations.map(createCityMarker);
+  const otherCities = otherCityLocations.map(createCityMarker);
+  const cities = [...capitals, ...otherCities];
   const modes = {
     regions: {
       targets: regions,
-      intro: 'Trova le 20 regioni',
       instruction: 'Seleziona sulla mappa la regione indicata.',
       reveal: 'Seleziona la regione evidenziata per continuare.',
       mapLabel: 'Regioni italiane sulla mappa',
     },
     capitals: {
       targets: capitals,
-      intro: 'Trova i 20 capoluoghi',
       instruction: 'Seleziona il punto che indica il capoluogo.',
       reveal: 'Seleziona il punto evidenziato per continuare.',
       mapLabel: 'Capoluoghi di regione sulla mappa',
+    },
+    cities: {
+      targets: cities,
+      instruction: 'Seleziona il punto che indica la città.',
+      reveal: 'Seleziona il punto evidenziato per continuare.',
+      mapLabel: 'Città italiane sulla mappa',
     },
   };
   let mode = modes.regions;
@@ -470,8 +506,11 @@
   let zoom = 1;
   let offsetX = 0;
   let offsetY = 0;
+  let atStartingView = true;
   const bounds = atlas.viewBox.baseVal;
   const mapBounds = {x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height};
+  // Frame the main islands and peninsula closely. The far southern islets are visible when zoomed out.
+  const regionsFrame = {x: 105, y: 5, width: 598, height: 700};
 
   function shuffle(items) {
     const shuffled = [...items];
@@ -484,7 +523,7 @@
 
   function updateScore() {
     const total = round.length || mode.targets.length;
-    element('count').textContent = results.length + ' / ' + total;
+    element('count').textContent = phase === 'ready' ? '0 / —' : results.length + ' / ' + total;
     element('score').textContent = attempts ? Math.round(100 * results.length / attempts) + '%' : '—';
     element('progress-fill').style.width = (100 * results.length / total) + '%';
   }
@@ -518,7 +557,7 @@
     const halfWidth = guessLabel.offsetWidth / 2 + 4;
     const halfHeight = guessLabel.offsetHeight / 2 + 4;
     const x = Math.min(rect.width - halfWidth, Math.max(halfWidth, point.x - rect.left));
-    const offset = mode === modes.capitals ? halfHeight + 8 : 0;
+    const offset = mode === modes.regions ? 0 : halfHeight + 8;
     const y = Math.min(rect.height - halfHeight, Math.max(halfHeight, point.y - rect.top - offset));
     guessLabel.style.setProperty('--label-x', x + 'px');
     guessLabel.style.setProperty('--label-y', y + 'px');
@@ -530,23 +569,24 @@
   }
 
   function prompt() {
+    const target = round[results.length];
     element('cue').textContent = 'Trova sulla mappa';
-    element('target').textContent = round[results.length].dataset.name;
+    element('capital-star').hidden = mode !== modes.cities || !capitals.includes(target);
+    element('target').textContent = target.dataset.name;
     skip.disabled = false;
   }
 
   function selectMode(name) {
     mode = modes[name];
-    const isCapitals = mode === modes.capitals;
-    map.classList.toggle('capitals', isCapitals);
-    capitalLayer.toggleAttribute('hidden', !isCapitals);
+    const isCityQuiz = mode !== modes.regions;
+    map.classList.toggle('city-quiz', isCityQuiz);
+    cityLayer.toggleAttribute('hidden', !isCityQuiz);
     atlas.setAttribute('aria-label', mode.mapLabel);
+    for (const city of otherCities) city.toggleAttribute('hidden', mode !== modes.cities);
     for (const region of regions) {
-      if (isCapitals) region.setAttribute('aria-hidden', 'true');
+      if (isCityQuiz) region.setAttribute('aria-hidden', 'true');
       else region.removeAttribute('aria-hidden');
     }
-    element('target').textContent = mode.intro;
-    feedback(mode.instruction);
   }
 
   function updateRegionNames() {
@@ -563,19 +603,19 @@
     attempts = 0;
     misses = 0;
     revealed = false;
-    for (const path of [...regions, ...capitals]) {
+    for (const path of [...regions, ...cities]) {
       path.classList.remove('first', 'retry', 'third', 'missed', 'revealed');
       path.setAttribute('tabindex', '-1');
     }
-    setView(1, 0, 0);
+    resetView();
     startTime = performance.now();
     updateTime();
     updateScore();
   }
 
   function begin(selection = mode.targets) {
-    resetRound(selection);
     phase = 'playing';
+    resetRound(selection);
     updateRegionNames();
     for (const path of mode.targets) path.setAttribute('tabindex', '0');
     startOverlay.hidden = true;
@@ -594,8 +634,9 @@
   }
 
   function showMenu() {
-    resetRound([]);
     phase = 'ready';
+    selectMode('regions');
+    resetRound([]);
     updateRegionNames();
     map.classList.remove('playing');
     atlas.setAttribute('aria-hidden', 'true');
@@ -606,9 +647,11 @@
     restart.hidden = true;
     menu.hidden = true;
     element('cue').textContent = 'La mappa';
-    selectMode(modePicker.querySelector(':checked').value);
+    element('capital-star').hidden = true;
+    element('target').textContent = 'Scegli un quiz';
+    feedback('');
     startOverlay.hidden = false;
-    modePicker.querySelector(':checked').focus({preventScroll: true});
+    startOverlay.querySelector('button').focus({preventScroll: true});
   }
 
   function reveal() {
@@ -632,6 +675,7 @@
     for (const path of mode.targets) path.setAttribute('tabindex', '-1');
     const correct = results.filter(result => result.first).length;
     element('cue').textContent = 'Risultato';
+    element('capital-star').hidden = true;
     element('target').textContent = correct === round.length ? 'Punteggio pieno!' : 'Partita completata';
     feedback(correct + ' su ' + round.length + ' al primo tentativo.');
     skip.hidden = true;
@@ -672,13 +716,26 @@
     showGuess(path, false);
   }
 
-  function setView(scale, x, y) {
+  function setView(scale, x, y, isStartingView = false) {
+    atStartingView = isStartingView;
     zoom = scale;
     offsetX = Math.min(bounds.x * (1 - scale), Math.max((bounds.x + bounds.width) * (1 - scale), x));
     offsetY = Math.min(bounds.y * (1 - scale), Math.max((bounds.y + bounds.height) * (1 - scale), y));
     terrain.setAttribute('transform', 'translate(' + offsetX + ' ' + offsetY + ') scale(' + zoom + ')');
     zoomIn.disabled = zoom >= 5;
-    zoomOut.disabled = resetMap.disabled = zoom <= 1;
+    zoomOut.disabled = zoom <= 1;
+    resetMap.disabled = atStartingView || (zoom <= 1 && mode !== modes.regions);
+  }
+
+  function resetView() {
+    if (mode !== modes.regions) {
+      setView(1, 0, 0, true);
+      return;
+    }
+    const scale = Math.min(bounds.width / regionsFrame.width, bounds.height / regionsFrame.height);
+    const x = bounds.x + bounds.width / 2 - (regionsFrame.x + regionsFrame.width / 2) * scale;
+    const y = bounds.y + bounds.height / 2 - (regionsFrame.y + regionsFrame.height / 2) * scale;
+    setView(scale, x, y, true);
   }
 
   function fitMap() {
@@ -693,7 +750,8 @@
     for (const attribute of ['x', 'y', 'width', 'height']) {
       mapGrid.setAttribute(attribute, bounds[attribute]);
     }
-    setView(zoom, offsetX, offsetY);
+    if (atStartingView) resetView();
+    else setView(zoom, offsetX, offsetY);
   }
 
   function zoomAt(factor, x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2) {
@@ -743,11 +801,11 @@
   atlas.addEventListener('click', event => {
     const pointerClick = event.detail > 0 || event.pointerType;
     if (blockClick && pointerClick) return;
-    const path = event.target.closest('.region, .capital');
+    const path = event.target.closest('.region, .city-marker');
     if (path) guess(path);
   });
   atlas.addEventListener('keydown', event => {
-    const path = event.target.closest('.region, .capital');
+    const path = event.target.closest('.region, .city-marker');
     if (path && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       guess(path);
@@ -763,13 +821,17 @@
   zoomOut.addEventListener('click', () => zoomAt(1 / 1.4));
   resetMap.addEventListener('click', () => {
     clearGuess();
-    setView(1, 0, 0);
+    resetView();
   });
 
-  modePicker.addEventListener('change', event => selectMode(event.target.value));
+  for (const button of startOverlay.querySelectorAll('[data-quiz]')) {
+    button.addEventListener('click', () => {
+      selectMode(button.dataset.quiz);
+      begin();
+    });
+  }
   showRegionNames.addEventListener('change', updateRegionNames);
   menu.addEventListener('click', showMenu);
-  element('start').addEventListener('click', () => begin());
   replay.addEventListener('click', () => begin());
   restart.addEventListener('click', () => begin());
   review.addEventListener('click', () => begin(results.filter(result => !result.first).map(result => result.path)));
