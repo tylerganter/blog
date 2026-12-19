@@ -2,10 +2,10 @@
 title: "Battle of Dawnford"
 date: 2026-12-19
 tags: [games, ai]
-description: "A 3D real-time strategy game built in a single HTML file—command swordsmen, pikemen, cavalry, and archers across the river to take the enemy keep."
+description: "A 3D real-time strategy game built in a single HTML file—play solo against AI or duel a friend live over peer-to-peer multiplayer."
 ---
 
-I built a 3D real-time strategy game inspired by *The Battle for Middle-earth* that runs in a single self-contained HTML file. Command swordsmen, pikemen, cavalry, and archers across the bridges of Dawnford, hold the gold crystals for extra income, drop meteors or heal your squads, and bring down the enemy keep.
+I built a 3D real-time strategy game inspired by *The Battle for Middle-earth* that runs in a single self-contained HTML file. Play solo against the AI or click the QR icon in the top-right to invite a friend for a live 2-player duel—no account or server setup required.
 
 <div style="margin: 1.5rem 0;">
   <iframe
@@ -42,3 +42,4 @@ I built a 3D real-time strategy game inspired by *The Battle for Middle-earth* t
 - **Counters:** Swordsmen beat pikemen, pikemen impale charging cavalry, cavalry trample swordsmen and archers, and archers fire from range.
 - **Economy & spells:** Recruit with `1`–`4`, station a squad near a gold crystal on the outer bridges for `+4/s` gold, and cast Meteor (`Q`) or Heal (`E`).
 - **Menu:** Press `Space` or click Pause to switch factions (Suncrest or Duskfang) or change AI difficulty.
+- **2-player duels:** Click the QR icon in the top-right (or **Play a friend** in the Pause menu) to open a room, then share the link or scan the QR code to battle live on the same Wi-Fi or across the internet.
