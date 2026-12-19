@@ -31,5 +31,5 @@ I gave a few agents a handful of short prompts, mostly to test GPT-6.3 Astra in 
 
 <figure class="dawnford-original">
   <img src="{{ '/assets/images/battle-of-dawnford-original.jpg' | relative_url }}" width="1440" height="900" loading="lazy" alt="Battle of Dawnford's original green battlefield, with blue and red armies facing each other across three bridges.">
-  <figcaption>The first version, <em>Battle of Dawnford</em>, before I asked for a forest rave.</figcaption>
+  <figcaption>The first version, <em>Battle of Dawnford, nearly one-shot</em></figcaption>
 </figure>
